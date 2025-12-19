@@ -1,207 +1,94 @@
 <!DOCTYPE html>
-<html>
+<html lang="id">
 
 <head>
-    <title>Web SSH Dashboard</title>
+    <meta charset="UTF-8">
+    <title>Web SSH Pro Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/xterm@5.1.0/css/xterm.css" />
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f0f0f0;
-            margin: 0;
-            padding: 20px;
-        }
-
-        .header {
-            background: #fff;
-            padding: 10px;
-            border: 1px solid #ccc;
-            margin-bottom: 20px;
-            font-weight: bold;
-        }
-
-        .main-container {
-            display: flex;
-            gap: 20px;
-            height: 80vh;
-        }
-
-        /* Panel Kiri */
-        .command-panel {
-            width: 300px;
-            background: white;
-            border: 1px solid #ccc;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .command-panel button {
-            padding: 10px;
-            cursor: pointer;
-            background: #fff;
-            border: 1px solid #999;
-        }
-
-        .command-panel button:hover {
-            background: #eee;
-        }
-
-        /* Panel Kanan (Terminal) */
-        .terminal-container {
-            flex-grow: 1;
-            background: #000;
-            padding: 10px;
-            border: 1px solid #ccc;
-            position: relative;
-        }
-
-        #terminal {
-            height: 100%;
-            width: 100%;
-        }
-
-        /* Popup Modal */
-        #login-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-    </style>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-    <div class="header">Nama Website</div>
+    <header class="main-header">
+        <div class="logo">SSH <span>Terminal Console</span></div>
+        <div class="header-status">
+            <span id="active-info"></span>
+            <div class="status" id="connection-status">Disconnected</div>
+        </div>
+    </header>
 
-    <div class="main-container">
-        <div class="command-panel">
-            <center><strong>Command List</strong></center>
-            <div style="border: 1px solid #ddd; padding: 10px; margin-bottom: 15px; background: #f9f9f9;">
-                <input type="text" id="new-cmd-name" placeholder="Nama Tombol" style="width:90%; margin-bottom:5px">
-                <input type="text" id="new-cmd-string" placeholder="Perintah (ex: ls -la)"
-                    style="width:90%; margin-bottom:5px">
+    <main class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <button class="btn btn-primary" id="btn-login-main" onclick="openLoginModal()">Login SSH</button>
+                <button class="btn btn-danger" id="btn-disconnect-main" onclick="disconnectSSH()"
+                    style="display:none;">Disconnect</button>
+            </div>
 
-                <label style="font-size: 12px; display: block; margin-bottom: 5px;">
-                    <input type="checkbox" id="is-ssh"> Butuh SSH Baru?
-                </label>
+            <div class="sidebar-header">
+                <h4>Daftar Perintah</h4>
+                <button class="btn-add-circle" id="btn-add-cmd" onclick="openCommandModal()"
+                    style="display: none;">+</button>
+            </div>
 
-                <div id="ssh-extra-fields" style="display:none; border-top: 1px solid #ccc; pt: 5px;">
-                    <input type="text" id="ssh-host" placeholder="Host IP" style="width:90%; margin-bottom:2px">
-                    <input type="text" id="ssh-user" placeholder="User" style="width:90%; margin-bottom:2px">
-                    <input type="password" id="ssh-pass" placeholder="Pass" style="width:90%">
+            <div class="search-wrapper">
+                <input type="text" id="search-command" placeholder="Cari perintah..." onkeyup="filterCommands()">
+            </div>
+
+            <div id="dynamic-command-list" class="command-grid">
+            </div>
+        </aside>
+
+        <section class="terminal-area">
+            <div class="terminal-card">
+                <div class="terminal-bar">
+                    <div class="dots"><span></span><span></span><span></span></div>
+                    <div class="title">Console Output</div>
                 </div>
+                <div id="terminal"></div>
+            </div>
 
-                <button onclick="addNewCommand()"
-                    style="width:100%; margin-top:10px; background:#28a745; color:white; border:none; padding: 5px; cursor:pointer;">+
-                    Simpan Command</button>
+            <div class="log-container">
+                <div class="log-header">Riwayat Eksekusi Perintah</div>
+                <div id="execution-logs" class="log-body">
+                    <div class="log-empty">Belum ada aktivitas.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="login-modal" class="modal">
+        <div class="modal-content card">
+            <h3>Login SSH</h3>
+            <input type="text" id="ssh-host" placeholder="Host IP (contoh: 10.10.3.16)">
+            <input type="text" id="ssh-user" placeholder="Username">
+            <input type="password" id="ssh-pass" placeholder="Password">
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeLoginModal()">Batal</button>
+                <button class="btn btn-primary" onclick="connectSSH()">Connect</button>
             </div>
         </div>
-
-        <div id="dynamic-command-list" style="display:flex; flex-direction:column; gap:8px;">
-        </div>
     </div>
 
-    <div class="terminal-container">
-        <center style="color:white; margin-bottom:10px"><strong>Terminal</strong></center>
-        <div id="terminal"></div>
-    </div>
-    </div>
-
-    <div id="login-modal">
-        <div class="modal-content">
-            <h3>Login SSH</h3>
-            <input type="text" id="host" placeholder="Host (IP Server)">
-            <input type="text" id="user" placeholder="Username SSH">
-            <input type="password" id="pass" placeholder="Password SSH">
-            <button onclick="connectSSH()">Connect</button>
+    <div id="cmd-modal" class="modal">
+        <div class="modal-content card">
+            <h3 id="modal-title">Tambah Perintah Baru</h3>
+            <input type="hidden" id="edit-index"> <input type="text" id="new-cmd-name" placeholder="Nama Label">
+            <input type="text" id="new-cmd-string" placeholder="Perintah Shell">
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeCommandModal()">Batal</button>
+                <button class="btn btn-success" id="btn-save-cmd" onclick="saveCommand()">Simpan</button>
+            </div>
         </div>
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xterm@5.1.0/lib/xterm.js"></script>
-    <script>
-        const socket = io();
-        const term = new Terminal({
-            theme: { background: '#000000' },
-            cursorBlink: true
-        });
-
-        term.open(document.getElementById('terminal'));
-
-        // Kirim ketikan keyboard ke server
-        term.onData(data => socket.emit('terminal-input', data));
-
-        // Terima output dari server ke terminal
-        socket.on('terminal-output', data => term.write(data));
-
-        function connectSSH() {
-            const data = {
-                host: document.getElementById('host').value,
-                username: document.getElementById('user').value,
-                password: document.getElementById('pass').value
-            };
-            socket.emit('ssh-connect', data);
-            document.getElementById('login-modal').style.display = 'none';
-        }
-
-        function sendCommand(cmd) {
-            socket.emit('terminal-input', cmd);
-        }
-
-        // Menampilkan/menyembunyikan input SSH
-        document.getElementById('is-ssh').addEventListener('change', function () {
-            document.getElementById('ssh-extra-fields').style.display = this.checked ? 'block' : 'none';
-        });
-
-        function addNewCommand() {
-            const name = document.getElementById('new-cmd-name').value;
-            const cmdStr = document.getElementById('new-cmd-string').value;
-            const isSSH = document.getElementById('is-ssh').checked;
-
-            if (!name || !cmdStr) return alert("Isi Nama dan Perintah!");
-
-            const list = document.getElementById('dynamic-command-list');
-            const btn = document.createElement('button');
-            btn.innerHTML = `<b>${name}</b> ${isSSH ? '<small>(SSH)</small>' : ''}`;
-            btn.style.padding = "10px";
-            btn.style.textAlign = "left";
-
-            btn.onclick = function () {
-                if (isSSH) {
-                    const sshData = {
-                        host: document.getElementById('ssh-host').value,
-                        username: document.getElementById('ssh-user').value,
-                        password: document.getElementById('ssh-pass').value,
-                        command: cmdStr + "\n" // Otomatis jalankan perintah setelah konek
-                    };
-                    socket.emit('ssh-connect', sshData);
-                } else {
-                    // Langsung kirim perintah ke shell yang aktif
-                    socket.emit('terminal-input', cmdStr + "\n");
-                }
-            };
-
-            list.appendChild(btn);
-        }
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.7.0/lib/xterm-addon-fit.js"></script>
+    <script src="js/terminal.js"></script>
+    <script src="js/commands.js"></script>
 </body>
 
 </html>

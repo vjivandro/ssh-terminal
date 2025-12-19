@@ -1,0 +1,319 @@
+:root {
+    --primary: #2563eb;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --bg-main: #f8fafc;
+    --bg-card: #ffffff;
+    --border: #e2e8f0;
+    --text-main: #1e293b;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-main);
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header Styling */
+.main-header {
+    background: white;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.logo span {
+    color: var(--primary);
+    font-weight: 400;
+}
+
+.header-status {
+    text-align: right;
+}
+
+#active-info {
+    display: block;
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.status {
+    font-weight: 600;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+/* Dashboard Layout */
+.dashboard-container {
+    display: flex;
+    flex: 1;
+    padding: 1.5rem;
+    gap: 2rem;
+    overflow: hidden;
+}
+
+.sidebar {
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+}
+
+/* Terminal & Log Area */
+.terminal-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.terminal-card {
+    flex: 2;
+    /* Mengalokasikan ruang lebih besar untuk terminal */
+    background: #0f172a;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.terminal-bar {
+    background: #1e293b;
+    padding: 0.8rem 1.2rem;
+    display: flex;
+    align-items: center;
+    position: relative;
+    /* Dasar posisi absolut teks judul */
+}
+
+/* Memposisikan teks di tengah bilah terminal */
+.terminal-bar .title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #94a3b8;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.dots {
+    display: flex;
+    gap: 8px;
+}
+
+.dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.dots span:nth-child(1) {
+    background: #ff5f56;
+}
+
+.dots span:nth-child(2) {
+    background: #ffbd2e;
+}
+
+.dots span:nth-child(3) {
+    background: #27c93f;
+}
+
+#terminal {
+    flex: 1;
+    padding: 10px;
+    background: #0f172a;
+}
+
+.xterm-viewport::-webkit-scrollbar {
+    width: 8px;
+}
+
+.xterm-viewport::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+/* Log Container */
+.log-container {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    height: 150px;
+}
+
+.log-header {
+    padding: 10px 15px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+}
+
+.log-body {
+    flex: 1;
+    padding: 12px 15px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+}
+
+/* Modal Styling */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    width: 380px;
+    padding: 2rem;
+    border-radius: 12px;
+    background: white;
+}
+
+.modal-footer {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+/* Buttons & Command List */
+.btn {
+    width: 100%;
+    padding: 0.8rem;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-secondary {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.btn-add-circle {
+    background: var(--primary);
+    color: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+}
+
+input {
+    width: 100%;
+    padding: 0.8rem;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.cmd-item {
+    background: white;
+    padding: 1.2rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.cmd-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    transition: 0.2s;
+}
+
+.search-wrapper {
+    margin-bottom: 1rem;
+}
+
+.search-wrapper input {
+    margin-bottom: 0;
+    background-color: #f1f5f9;
+    border-color: transparent;
+}
+
+.search-wrapper input:focus {
+    background-color: #fff;
+    border-color: var(--primary);
+}
+
+/* Action Buttons */
+.cmd-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-icon-action {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 4px;
+    transition: 0.2s;
+}
+
+.btn-icon-action.edit {
+    color: var(--warning);
+}
+
+.btn-icon-action.del {
+    color: var(--danger);
+}
+
+.btn-icon-action:hover {
+    background-color: #f1f5f9;
+}

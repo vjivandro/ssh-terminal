@@ -2,7 +2,6 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const { Client } = require('ssh2');
-const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
@@ -10,28 +9,49 @@ const io = new Server(server);
 
 app.use(express.static('public'));
 
-io.on('connection', (socket) => {
-    const conn = new Client();
+// Penyimpanan sesi SSH aktif di memori server
+const sessions = {};
 
-    // Event saat user mencoba connect SSH dari popup
+io.on('connection', (socket) => {
+
+    // Fungsi pembantu untuk menghubungkan aliran data SSH ke Socket
+    const setupStream = (sshObj, socketInstance) => {
+        const { stream } = sshObj;
+
+        // Lepas listener lama jika ada (untuk mencegah duplikasi data saat refresh)
+        stream.removeAllListeners('data');
+
+        stream.on('data', (data) => {
+            socketInstance.emit('terminal-output', data.toString('utf-8'));
+        });
+
+        socketInstance.on('terminal-input', (input) => {
+            if (stream.writable) stream.write(input);
+        });
+    };
+
     socket.on('ssh-connect', (data) => {
+        const sessionId = `${data.host}-${data.username}`;
+
+        // Jika sesi sudah ada di server, pasang kembali (re-attach)
+        if (sessions[sessionId]) {
+            socket.emit('terminal-output', '\r\n*** Menyambungkan kembali ke sesi aktif... ***\r\n');
+            setupStream(sessions[sessionId], socket);
+            socket.emit('ssh-status', 'connected');
+            return;
+        }
+
+        // Jika belum ada, buat koneksi baru
         const conn = new Client();
         conn.on('ready', () => {
-            socket.emit('terminal-output', '\r\n*** Terhubung ke ' + data.host + ' ***\r\n');
-
             conn.shell((err, stream) => {
-                if (err) return socket.emit('terminal-output', 'ERROR: ' + err.message);
+                if (err) return socket.emit('terminal-output', '\r\nERROR: ' + err.message);
 
-                // PERUBAHAN DISINI: Jika ada command bawaan, langsung tulis ke stream
-                if (data.command) {
-                    stream.write(data.command);
-                }
+                sessions[sessionId] = { conn, stream };
+                setupStream(sessions[sessionId], socket);
+                socket.emit('ssh-status', 'connected');
 
-                stream.on('data', (d) => socket.emit('terminal-output', d.toString('utf-8')));
-                socket.on('terminal-input', (input) => {
-                    if (stream.writable) stream.write(input);
-                });
-                stream.on('close', () => conn.end());
+                if (data.initialCommand) stream.write(data.initialCommand + '\n');
             });
         }).on('error', (err) => {
             socket.emit('terminal-output', '\r\nKoneksi Gagal: ' + err.message);
@@ -43,7 +63,15 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('disconnect', () => conn.end());
+    socket.on('ssh-disconnect', (data) => {
+        const sessionId = `${data.host}-${data.username}`;
+        if (sessions[sessionId]) {
+            sessions[sessionId].conn.end();
+            delete sessions[sessionId];
+            socket.emit('ssh-status', 'disconnected');
+            socket.emit('terminal-output', '\r\n*** SSH Disconnected ***\r\n');
+        }
+    });
 });
 
-server.listen(3000, () => console.log('Server lari di http://localhost:3000'));
+server.listen(3000, () => console.log('Server berjalan di http://localhost:3000'));
