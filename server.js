@@ -9,52 +9,36 @@ const io = new Server(server);
 
 app.use(express.static('public'));
 
-// Penyimpanan sesi SSH aktif di memori server
-const sessions = {};
-
 io.on('connection', (socket) => {
-
-    // Fungsi pembantu untuk menghubungkan aliran data SSH ke Socket
-    const setupStream = (sshObj, socketInstance) => {
-        const { stream } = sshObj;
-
-        // Lepas listener lama jika ada (untuk mencegah duplikasi data saat refresh)
-        stream.removeAllListeners('data');
-
-        stream.on('data', (data) => {
-            socketInstance.emit('terminal-output', data.toString('utf-8'));
-        });
-
-        socketInstance.on('terminal-input', (input) => {
-            if (stream.writable) stream.write(input);
-        });
-    };
+    let conn = null;
+    let sshStream = null;
 
     socket.on('ssh-connect', (data) => {
-        const sessionId = `${data.host}-${data.username}`;
+        if (conn) conn.end();
 
-        // Jika sesi sudah ada di server, pasang kembali (re-attach)
-        if (sessions[sessionId]) {
-            socket.emit('terminal-output', '\r\n*** Menyambungkan kembali ke sesi aktif... ***\r\n');
-            setupStream(sessions[sessionId], socket);
-            socket.emit('ssh-status', 'connected');
-            return;
-        }
-
-        // Jika belum ada, buat koneksi baru
-        const conn = new Client();
+        conn = new Client();
         conn.on('ready', () => {
+            socket.emit('terminal-output', '\r\n*** Terhubung ke ' + data.host + ' ***\r\n');
+            socket.emit('ssh-status', 'connected');
+
             conn.shell((err, stream) => {
-                if (err) return socket.emit('terminal-output', '\r\nERROR: ' + err.message);
+                if (err) return socket.emit('terminal-output', 'ERROR: ' + err.message);
 
-                sessions[sessionId] = { conn, stream };
-                setupStream(sessions[sessionId], socket);
-                socket.emit('ssh-status', 'connected');
+                sshStream = stream;
 
-                if (data.initialCommand) stream.write(data.initialCommand + '\n');
+                stream.on('data', (d) => socket.emit('terminal-output', d.toString('utf-8')));
+                socket.on('terminal-input', (input) => {
+                    if (sshStream && sshStream.writable) sshStream.write(input);
+                });
+
+                stream.on('close', () => {
+                    conn.end();
+                    sshStream = null;
+                });
             });
         }).on('error', (err) => {
             socket.emit('terminal-output', '\r\nKoneksi Gagal: ' + err.message);
+            socket.emit('ssh-status', 'error');
         }).connect({
             host: data.host,
             port: 22,
@@ -63,14 +47,12 @@ io.on('connection', (socket) => {
         });
     });
 
-    socket.on('ssh-disconnect', (data) => {
-        const sessionId = `${data.host}-${data.username}`;
-        if (sessions[sessionId]) {
-            sessions[sessionId].conn.end();
-            delete sessions[sessionId];
-            socket.emit('ssh-status', 'disconnected');
-            socket.emit('terminal-output', '\r\n*** SSH Disconnected ***\r\n');
-        }
+    socket.on('ssh-disconnect', () => {
+        if (conn) conn.end();
+    });
+
+    socket.on('disconnect', () => {
+        if (conn) conn.end();
     });
 });
 

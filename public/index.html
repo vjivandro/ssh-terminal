@@ -28,7 +28,7 @@
             </div>
 
             <div class="sidebar-header">
-                <h4>Daftar Perintah</h4>
+                <h4>Command List</h4>
                 <button class="btn-add-circle" id="btn-add-cmd" onclick="openCommandModal()"
                     style="display: none;">+</button>
             </div>
@@ -51,7 +51,7 @@
             </div>
 
             <div class="log-container">
-                <div class="log-header">Riwayat Eksekusi Perintah</div>
+                <div class="log-header">History Execution</div>
                 <div id="execution-logs" class="log-body">
                     <div class="log-empty">Belum ada aktivitas.</div>
                 </div>
@@ -74,7 +74,7 @@
 
     <div id="cmd-modal" class="modal">
         <div class="modal-content card">
-            <h3 id="modal-title">Tambah Perintah Baru</h3>
+            <h3 id="modal-title">Add New Command</h3>
             <input type="hidden" id="edit-index"> <input type="text" id="new-cmd-name" placeholder="Nama Label">
             <input type="text" id="new-cmd-string" placeholder="Perintah Shell">
             <div class="modal-footer">
@@ -89,6 +89,7 @@
     <script src="https://cdn.jsdelivr.net/npm/xterm-addon-fit@0.7.0/lib/xterm-addon-fit.js"></script>
     <script src="js/terminal.js"></script>
     <script src="js/commands.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </body>
 
 </html>

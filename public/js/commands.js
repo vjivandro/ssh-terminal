@@ -78,7 +78,7 @@ function executeCmd(index) {
 
     // Panggil fungsi log dari terminal.js
     if (typeof addLog === 'function') {
-        addLog(`Menjalankan perintah: <strong>${cmd.name}</strong> (${cmd.cmd})`);
+        addLog(`Command Executed: <strong>${cmd.name}</strong> (${cmd.cmd})`);
     }
 }
 

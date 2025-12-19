@@ -3,14 +3,25 @@ const term = new Terminal({
     theme: {
         background: '#0f172a',
         foreground: '#f8fafc',
-        cursor: '#f8fafc'
+        cursor: '#f8fafc',
+        selectionBackground: 'rgba(255, 255, 255, 0.3)',
+        black: '#000000',
+        red: '#ff5555',
+        green: '#50fa7b',
+        yellow: '#f1fa8c',
+        blue: '#bd93f9',
+        magenta: '#ff79c6',
+        cyan: '#8be9fd',
+        white: '#bbbbbb'
     },
     cursorBlink: true,
     fontSize: 14,
-    fontFamily: '"Fira Code", "Courier New", monospace'
+    fontFamily: '"Fira Code", "Courier New", monospace',
+    letterSpacing: 0.5,
+    lineHeight: 1.2
 });
 
-const fitAddon = new fitAddon.FitAddon();
+const fitAddon = new FitAddon.FitAddon();
 term.loadAddon(fitAddon);
 
 term.open(document.getElementById('terminal'));
@@ -52,13 +63,14 @@ socket.on('ssh-status', (status) => {
     const logoutBtn = document.getElementById('btn-disconnect-main');
     const infoEl = document.getElementById('active-info');
     const statusEl = document.getElementById('connection-status');
-    const btnAddCmd = document.getElementById('btn-add-cmd'); // Ambil tombol plus
+    const btnAddCmd = document.getElementById('btn-add-cmd');
 
     if (status === 'connected') {
+        setTimeout(() => fitAddon.fit(), 200);
         const session = JSON.parse(localStorage.getItem('active_ssh'));
         loginBtn.style.display = 'none';
         logoutBtn.style.display = 'block';
-        btnAddCmd.style.display = 'block'; // TAMPILKAN tombol plus jika konek
+        btnAddCmd.style.display = 'block';
 
         infoEl.innerText = `Active Session: ${session.username}@${session.host}`;
         statusEl.innerText = 'Connected';
@@ -66,7 +78,7 @@ socket.on('ssh-status', (status) => {
     } else {
         loginBtn.style.display = 'block';
         logoutBtn.style.display = 'none';
-        btnAddCmd.style.display = 'none'; // SEMBUNYIKAN tombol plus jika putus
+        btnAddCmd.style.display = 'none';
 
         infoEl.innerText = '';
         statusEl.innerText = 'Disconnected';
